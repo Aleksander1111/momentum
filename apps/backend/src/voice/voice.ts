@@ -8,7 +8,12 @@ interface StreamItem {
   kind: string;
   text: string;
   source?: string | null;
+  /** The device's name in its start, on a remote item: Momentum's own begin with "momentum" */
+  client?: string | null;
 }
+
+/** A remote device of Momentum's own, rather than of another app streaming to the same command stream */
+const ours = (client: string | null | undefined) => !client || client.startsWith('momentum');
 
 /** Words as the field takes them: a stretch begun with "question", which the command stream takes off, keeps it */
 const typed = (kind: string | null | undefined, text: string) => (kind === 'question' ? `Question: ${text}` : text);
@@ -26,6 +31,8 @@ export class Voice {
   private lastItem = 0;
   private status = { connected: false, ready: false, source: 'none', muted: false, text: '' };
   private partial: { text: string; kind: string | null } | null = null;
+  /** The client of the device streaming now, as the command stream reports it */
+  private streaming: string | null = null;
   private readonly clients = new Map<string, (m: VoiceDown) => void>();
   /** The client whose device streams: the newest to open the audio socket, as on the command stream */
   private floor: string | null = null;
@@ -50,7 +57,7 @@ export class Voice {
   connect(client: string, send: (m: VoiceDown) => void): () => void {
     this.clients.set(client, send);
     send({ type: 'status', ...this.status });
-    if (this.floor === client && this.status.source === 'remote') send(this.partialDown());
+    if (this.floor === client && this.status.source === 'remote' && ours(this.streaming)) send(this.partialDown());
     return () => {
       if (this.clients.get(client) === send) this.clients.delete(client);
     };
@@ -149,6 +156,7 @@ export class Voice {
         muted: e.muted === true,
         text: String(e.status ?? ''),
       };
+      this.streaming = (e.client as string | null | undefined) ?? null;
       this.partial = (e.partial as typeof this.partial) ?? null;
       this.broadcast({ type: 'status', ...this.status });
       // A resync or a resume: only what the cursor has not seen
@@ -158,6 +166,7 @@ export class Voice {
     if (e.session !== this.session) return;
     if (e.type === 'status') {
       Object.assign(this.status, { text: String(e.text ?? ''), ready: e.ready === true, source: String(e.source ?? this.status.source) });
+      if ('client' in e) this.streaming = (e.client as string | null) ?? null;
       return this.broadcast({ type: 'status', ...this.status });
     }
     if (e.type === 'muted') {
@@ -166,7 +175,7 @@ export class Voice {
     }
     if (e.type === 'partial') {
       this.partial = (e.partial as typeof this.partial) ?? null;
-      if (this.status.source === 'remote') this.toFloor(this.partialDown());
+      if (this.status.source === 'remote' && ours(this.streaming)) this.toFloor(this.partialDown());
       return;
     }
     if (e.type === 'item') await this.process(e.item as StreamItem);
@@ -195,7 +204,7 @@ export class Voice {
     if (item.id <= this.lastItem) return;
     this.lastItem = item.id;
     await this.saveCursor();
-    if (!this.sources.includes(item.source ?? '')) return;
+    if (!this.sources.includes(item.source ?? '') || !ours(item.client)) return;
     this.toFloor({ type: 'item', item: { id: item.id, kind: item.kind, text: typed(item.kind, item.text) } });
   }
 }
