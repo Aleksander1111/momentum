@@ -76,11 +76,52 @@ export function Row({
   );
 }
 
-/** Row body: main line plus optional muted sub-line; a sub-line without spaces, such as a path, may break anywhere. */
-export function RowText({ title, sub, size = 15, breakAnywhere }: { title: string; sub?: ReactNode; size?: number; breakAnywhere?: boolean }) {
+/** The info icon beside what it explains; a press opens or closes the explanation, which its owner shows */
+export function InfoIcon({ open, onPress }: { open: boolean; onPress: () => void }) {
+  const color = open ? C.ink : C.muted;
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel="About"
+      accessibilityState={{ expanded: open }}
+      hitSlop={8}
+      style={{ width: 15, height: 15, borderRadius: 8, borderWidth: 1.2, borderColor: color, alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}
+    >
+      <T style={{ fontSize: 10, lineHeight: 12, fontWeight: '700', color }}>i</T>
+    </Pressable>
+  );
+}
+
+/** An explanation an info icon opened, beneath the row it belongs to */
+export function InfoText({ children }: { children: ReactNode }) {
+  return <T style={{ color: C.muted, fontSize: 12.5, paddingHorizontal: 14, paddingBottom: 12 }}>{children}</T>;
+}
+
+/** Row body: main line, optionally followed by an icon such as an info icon, plus optional muted sub-line; a sub-line without spaces, such as a path, may break anywhere. */
+export function RowText({
+  title,
+  sub,
+  size = 15,
+  breakAnywhere,
+  aside,
+}: {
+  title: string;
+  sub?: ReactNode;
+  size?: number;
+  breakAnywhere?: boolean;
+  aside?: ReactNode;
+}) {
   return (
     <View style={{ flex: 1, minWidth: 0 }}>
-      <T style={{ fontSize: size }}>{title}</T>
+      {aside ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <T style={{ fontSize: size, flexShrink: 1 }}>{title}</T>
+          {aside}
+        </View>
+      ) : (
+        <T style={{ fontSize: size }}>{title}</T>
+      )}
       {sub ? (
         <T style={[{ color: C.muted, fontSize: 12.5, marginTop: 2 }, breakAnywhere && Platform.OS === 'web' ? ({ wordBreak: 'break-all' } as object) : null]}>
           {sub}

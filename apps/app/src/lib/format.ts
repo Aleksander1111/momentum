@@ -6,6 +6,22 @@ export function automationLabel(a: AutomationName): string {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
+/** What each automation does, in a line, from its agent definition */
+export const AUTOMATION_ABOUT: Record<AutomationName, string> = {
+  exploration: 'Decides the next best action for the project within its goals and researches what it needs.',
+  preparation: 'Finds tasks, issues and research that can be started and writes plans for you to accept.',
+  'consistency-check': 'Checks all entities in the knowledge graph against each other and raises each kind of issue.',
+  retention: 'Retires entities whose lifetime is spent, by the lifetime rule of their type.',
+  implementation: 'Implements an approved entity in the repository; the work lands on the main line.',
+  validation: 'Validates an implementation once it has landed, and the project as it stands.',
+  optimization: 'Finds patterns that repeat across chats and proposes skills, memories and definition changes.',
+  summarization: 'Turns the files a run added, changed or deleted into entities.',
+  chat: 'Your direct chat.',
+  'graph-build': "Builds a workspace's knowledge graph from its repository, run after run.",
+  interview: 'Interviews you, one question at a time, to write one document.',
+  search: 'Answers a question asked in the knowledge graph search from the entities found.',
+};
+
 /** The sessions the user holds: chats and interviews, each a conversation they started */
 export const yours = (a: AutomationName): boolean => a === 'chat' || a === 'interview';
 

@@ -528,7 +528,7 @@ The **Metrics** tab shows one project at a time over the last **24 h, 7 d or 30 
 | **Summarization** | Never summarized: path patterns such as `**/*.lock` | empty |
 | **Lifetimes** | When retention retires each type | `Product/DevTask`: 30 days after resolved, unless referenced; `Harness/Research`: 60 days after delivered; `Governance/Decision`: kept while referenced |
 | **Agents** | Concurrent runs in total, across projects | 8 |
-| **Models** | One model, Per automation, or By risk; choices Default, Fable, Opus, Sonnet, Haiku | One model: Default (Claude Code's own) |
+| **Models** | One model, Per automation, or By risk; choices Default, Fable, Opus, Sonnet, Haiku; an info icon beside each automation opens what it does | One model: Default (Claude Code's own) |
 | **In the knowledge graph** | Automations, entity types, risk rules, and each project's triggers and patterns, opened where they live | |
 | **This device** | Sign out; other devices stay signed in | |
 

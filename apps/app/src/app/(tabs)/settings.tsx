@@ -6,9 +6,9 @@ import { AutomationName, ProjectLogo as LogoSchema, Risk } from '@momentum/contr
 import type { GraphBuildMode, GraphBuildState, ModelChoice, ModelMode, ModelSettings, PutGraphBuild, PutSettings, Settings as SettingsT, Workspace } from '@momentum/contract';
 import { api } from '../../lib/api';
 import { pickLogo } from '../../lib/pickLogo';
-import { automationLabel, durationMs, usagePct } from '../../lib/format';
+import { AUTOMATION_ABOUT, automationLabel, durationMs, usagePct } from '../../lib/format';
 import { C, F, useTheme, useWide, type Appearance } from '../../ui/theme';
-import { Btn, Chevron, List, Row, RowText, Sect } from '../../ui/parts';
+import { Btn, Chevron, InfoIcon, InfoText, List, Row, RowText, Sect } from '../../ui/parts';
 import { ProjectLogo } from '../../ui/ProjectLogo';
 import { T } from '../../ui/Text';
 import { DomainBadge } from '../../ui/domains';
@@ -236,25 +236,33 @@ const MODELS: { value: ModelChoice; label: string }[] = [
 
 const modelLabel = (m: ModelChoice) => MODELS.find((x) => x.value === m)!.label;
 
-/** Row showing a model; opens the choice beneath it. */
+/** Row showing a model; opens the choice beneath it, and what it is for behind an info icon. */
 function ModelRow({
   first,
   title,
+  about,
   value,
   onSave,
 }: {
   first?: boolean;
   title: string;
+  about?: string;
   value: ModelChoice;
   onSave: (m: ModelChoice) => void;
 }) {
   const [open, setOpen] = useState(false);
+  const [info, setInfo] = useState(false);
   return (
     <>
       <Row first={first} onPress={() => setOpen((o) => !o)}>
-        <RowText title={title} sub={modelLabel(value)} />
+        <RowText
+          title={title}
+          sub={modelLabel(value)}
+          aside={about ? <InfoIcon open={info} onPress={() => setInfo((i) => !i)} /> : undefined}
+        />
         <Chevron open={open} />
       </Row>
+      {about && info ? <InfoText>{about}</InfoText> : null}
       {open ? (
         <View style={{ flexDirection: 'row', paddingHorizontal: 14, paddingBottom: 12 }}>
           <Segmented stretch options={MODELS} value={value} onChange={onSave} />
@@ -293,6 +301,7 @@ function Models({ m, onSave }: { m: ModelSettings; onSave: (m: ModelSettings) =>
             <ModelRow
               key={a}
               title={automationLabel(a)}
+              about={AUTOMATION_ABOUT[a]}
               value={m.perAutomation[a]}
               onSave={(choice) => onSave({ ...m, perAutomation: { ...m.perAutomation, [a]: choice } })}
             />

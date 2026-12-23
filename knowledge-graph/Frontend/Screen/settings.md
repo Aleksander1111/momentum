@@ -32,6 +32,6 @@ Saves when editing ends; projects reload on open. The text rules (presentation, 
 | Summarization | Excluded paths |
 | Lifetimes | Rule per entity type |
 | Agents | Concurrent runs in total |
-| Models | One, per automation, or by risk |
+| Models | One, per automation, or by risk; info icon per automation opens what it does |
 | In the knowledge graph | Automations, [entity types](Code/ConfigSetting/entity-types), risk rules; triggers |
 | This device | Sign out; clears its cache |
