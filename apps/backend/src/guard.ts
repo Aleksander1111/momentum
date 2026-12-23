@@ -665,7 +665,7 @@ export class Guard {
           and not exists (select 1 from ${s}.entity t where t.path = x.to_path)))::int as inconsistent,
         count(*) filter (where e.type = any($1::text[]) and e.verification = 'unverified')::int as open_issues,
         count(*) filter (where e.type = 'Product/Bug' and not (e.verification = 'verified' and e.sync = 'synced'))::int as bugs,
-        count(*) filter (where e.type = 'Harness/Issue' and e.frontmatter->>'source' = 'validation' and e.verification = 'unverified')::int as defects
+        count(*) filter (where e.type = 'Harness/Issue' and e.frontmatter->>'source' in ('validation', 'exploratory_testing') and e.verification = 'unverified')::int as defects
       from ${s}.entity e`,
       [ISSUE_TYPES],
     );

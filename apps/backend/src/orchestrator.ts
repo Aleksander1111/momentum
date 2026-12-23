@@ -1,6 +1,6 @@
 import { crossProjectFeed, pruneHarness, pruneWorkspace } from '@momentum/kb';
 import type { GraphBuildMode } from '@momentum/contract';
-import { commitPathsFrom, listFiles, nonLinear } from '@momentum/runs';
+import { commitPathsFrom, fileHistory, listFiles, nonLinear } from '@momentum/runs';
 import { CronExpressionParser } from 'cron-parser';
 import { fileOf, KNOWLEDGE_GRAPH } from '@momentum/entity';
 import { attachments } from './attachments.ts';
@@ -29,6 +29,8 @@ const PROMPTS: Record<string, string> = {
 export class Orchestrator {
   private timer: NodeJS.Timeout | null = null;
   private ticking = false;
+  /** The pass proposing the default triggers projects never had, so two never commit the same trigger */
+  private proposing: Promise<void> = Promise.resolve();
   private again = false;
   private pruned = 0;
 
@@ -47,7 +49,7 @@ export class Orchestrator {
     bus.on('implementation_finished', ({ workspace, targetPath }) => void this.onEvent(workspace, 'implementation_finished', { targetPath }));
     // Summarization runs as a step and has no trigger entity; artifacts changed on the main line start it directly
     bus.on('artifact_ahead', ({ workspace, entities, added, deleted, moved }) => void this.summarizeMainLine(workspace, entities, added, deleted, moved));
-    bus.on('definition_changed', () => void this.automations.materializeAll());
+    bus.on('definition_changed', () => void this.automations.materializeAll().then(() => this.proposeNewTriggers()));
     bus.on('override_changed', ({ workspace, paths }) => void this.overridesChanged(workspace, paths));
     bus.on('run_ended', () => void this.tick());
     bus.on('run_queued', () => void this.tick());
@@ -271,17 +273,35 @@ export class Orchestrator {
 
   /**
    * The default trigger entities land on the main line, in effect at once and unverified, so they wait in the feed for
-   * the user's review like any other change; an automation of the harness alone is triggered in the harness workspace only
+   * the user's review like any other change; an automation of the harness alone is triggered in the harness workspace only.
+   * A workspace with no trigger takes every default; one with triggers takes the defaults it never had on its main line,
+   * so an automation the harness adds reaches it, and a trigger the user removed stays removed.
    */
   private async proposeTriggers(ws: Workspace): Promise<void> {
-    if ((await ws.index.byType(TRIGGER_TYPE)).length > 0) return;
+    const fresh = (await ws.index.byType(TRIGGER_TYPE)).length === 0;
     const harness = ws.name === config.harnessName;
-    const defaults = (await this.automations.defaultTriggers()).filter(
-      (t) => harness || !HARNESS_ONLY.some((a) => t.path === `${TRIGGER_TYPE}/${a}`),
-    );
+    const defaults: { path: string; text: string }[] = [];
+    for (const t of await this.automations.defaultTriggers()) {
+      if (!harness && HARNESS_ONLY.some((a) => t.path === `${TRIGGER_TYPE}/${a}`)) continue;
+      if (!fresh && (await fileHistory(ws.path, `refs/heads/${ws.main}`, fileOf(t.path))).length > 0) continue;
+      defaults.push(t);
+    }
     if (defaults.length === 0) return;
-    await commitPathsFrom(ws.path, ws.main, defaults.map((t) => ({ path: fileOf(t.path), content: t.text })), 'Add the default triggers');
+    const message = fresh
+      ? 'Add the default triggers'
+      : `Add the default ${defaults.length === 1 ? 'trigger' : 'triggers'} of ${defaults.map((t) => automationLabel(t.path.slice(TRIGGER_TYPE.length + 1)).toLowerCase()).join(', ')}`;
+    await commitPathsFrom(ws.path, ws.main, defaults.map((t) => ({ path: fileOf(t.path), content: t.text })), message);
     await this.guard.indexMainLine(ws);
+  }
+
+  /** Every enabled project takes the default triggers it never had: when the server starts and when the definitions change; one pass at a time */
+  proposeNewTriggers(): Promise<void> {
+    this.proposing = this.proposing.then(async () => {
+      for (const ws of await this.workspaces.enabled()) {
+        await this.proposeTriggers(ws).catch((e: Error) => console.error(`Default triggers of ${ws.name}: ${e.message}`));
+      }
+    });
+    return this.proposing;
   }
 
   private async onEvent(workspace: string, event: string, payload: { targetPath?: string | null }): Promise<void> {

@@ -349,6 +349,7 @@ export const AutomationName = z.enum([
   'retention',
   'implementation',
   'validation',
+  'exploratory-testing',
   'optimization',
   'summarization',
   'chat',

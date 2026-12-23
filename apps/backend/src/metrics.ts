@@ -264,7 +264,7 @@ export async function workspaceMetrics(ws: Workspace, automations: Automations, 
   );
   const unmeasured: MetricValue = { value: null, series: span.buckets.map((b) => ({ at: b.toISOString(), value: null })) };
   const measuredBy = (automations: AutomationName[], v: MetricValue) => (automations.some((a) => finished.has(a)) ? v : unmeasured);
-  const raisesIssues: AutomationName[] = ['consistency-check', 'validation'];
+  const raisesIssues: AutomationName[] = ['consistency-check', 'validation', 'exploratory-testing'];
   const states = async <K extends string>(column: string, keys: readonly K[]) => {
     const by = await span.standingBy(`${s}.entity_state`, 'path', column, 'at');
     return Object.fromEntries(
@@ -305,7 +305,7 @@ export async function workspaceMetrics(ws: Workspace, automations: Automations, 
     implementation: {
       outstandingIssues: measuredBy(raisesIssues, metric(latest(outstanding), outstanding)),
       bugs: metric(latest(bugs), bugs),
-      defects: measuredBy(['validation'], metric(latest(defects), defects)),
+      defects: measuredBy(['validation', 'exploratory-testing'], metric(latest(defects), defects)),
     },
     retrieval: await retrievalMetrics(ws, span),
   };

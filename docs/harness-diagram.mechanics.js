@@ -389,7 +389,8 @@ function automations() {
   const hc = [540, 470];
   const A = [
     ['Exploration', 'FaCompass', 'schedule'], ['Preparation', 'FaListCheck', 'schedule'], ['Implementation', 'FaCode', 'event'],
-    ['Validation', 'FaFlaskVial', ['schedule', 'event']], ['Consistency check', 'FaScaleBalanced', 'schedule'], ['Retention', 'FaBroom', 'schedule'],
+    ['Validation', 'FaFlaskVial', ['schedule', 'event']], ['Exploratory testing', 'FaBug', 'schedule'], ['Consistency check', 'FaScaleBalanced', 'schedule'],
+    ['Retention', 'FaBroom', 'schedule'],
     ['Optimization', 'FaWandMagicSparkles', 'schedule'], ['Summarization', 'FaFileLines', 'hook'], ['Graph build', 'FaDiagramProject', 'enabled'],
     ['Chat', 'FaComments', 'you'], ['Interview', 'FaMicrophone', 'you'], ['Search', 'FaMagnifyingGlass', 'you'],
   ];
@@ -397,7 +398,7 @@ function automations() {
     schedule: ['FaClock', C.ochre, 'schedule'], event: ['FaBolt', C.red, 'event'], you: ['FaHandPointer', C.ok, 'you'],
     hook: ['FaAnchor', C.ink, 'Stop hook'], enabled: ['FaPowerOff', C.muted, 'project enabled'],
   };
-  const rx = 420, ry = 335, r = 52;
+  const rx = 420, ry = 372, r = 52;
   const pos = A.map((_, i) => {
     const a = ((-90 + (360 / A.length) * i) * Math.PI) / 180;
     return [hc[0] + rx * Math.cos(a), hc[1] + ry * Math.sin(a)];
@@ -805,13 +806,14 @@ function triggers() {
   g += line(268, 200, 452, 200, { stroke: C.muted, sw: 4, head: 'muted' });
   g += line(720, 60, 720, 380, { stroke: C.white, sw: 3 });
   g += caption(760, 86, 'Every night', 'one after another', { size: 26, fill: C.ok });
-  [['Validation', 'FaFlaskVial', '02:00', LAYER.kn, 'validation'], ['Consistency check', 'FaScaleBalanced', '03:00', LAYER.prod, 'consistency-check'],
-    ['Retention', 'FaBroom', '04:00', LAYER.prod, 'retention'], ['Optimization', 'FaWandMagicSparkles', '05:00', LAYER.prod, 'optimization']]
-    .forEach(([name, ic, time, layer, slug], i) => {
-      const x = 860 + i * 300;
-      g += scheduled(x, 200, layer, ic, name, time, slug);
-      if (i < 3) g += line(x + 68, 200, x + 232, 200, { stroke: C.muted, sw: 4, head: 'muted' });
-    });
+  const nightly = [['Exploratory testing', 'FaBug', '01:00', LAYER.prod, 'exploratory-testing'], ['Validation', 'FaFlaskVial', '02:00', LAYER.kn, 'validation'],
+    ['Consistency check', 'FaScaleBalanced', '03:00', LAYER.prod, 'consistency-check'], ['Retention', 'FaBroom', '04:00', LAYER.prod, 'retention'],
+    ['Optimization', 'FaWandMagicSparkles', '05:00', LAYER.prod, 'optimization']];
+  nightly.forEach(([name, ic, time, layer, slug], i) => {
+    const x = 860 + i * 224;
+    g += scheduled(x, 200, layer, ic, name, time, slug);
+    if (i < nightly.length - 1) g += line(x + 60, 200, x + 164, 200, { stroke: C.muted, sw: 4, head: 'muted' });
+  });
 
   // events
   const ey = 490;
@@ -838,7 +840,7 @@ function triggers() {
     const y = cy + 134 + i * 36;
     g += text(cx + 28, y, `${k}:`, { size: 19, fill: C.muted }) + text(cx + 180, y, v, { size: 19, bold: true });
   });
-  g += text(cx + 28, cy + 286, 'nine automations per workspace;', { size: 17, italic: true, fill: C.muted });
+  g += text(cx + 28, cy + 286, 'ten automations per workspace;', { size: 17, italic: true, fill: C.muted });
   g += text(cx + 28, cy + 310, 'optimization in the harness only', { size: 17, italic: true, fill: C.muted });
 
   // no trigger entity
@@ -977,7 +979,7 @@ function metrics() {
   rows(X[0], Y[1], [
     ['Outstanding', 'unverified issues'],
     ['Bugs', 'Product/Bug not verified and synced'],
-    ['Defects', 'open issues raised by validation'],
+    ['Defects', 'open validation, exploratory testing issues'],
   ], LAYER.prod);
   foot(X[0], Y[1], 'a count nothing measured yet is no data, not zero', LAYER.prod);
 
@@ -1265,8 +1267,8 @@ const SLIDES = [
   ['Entities', entities, 'The unit of the knowledge base. The type is the path on disk. The entity is its card, within the character limit. References link entities and are walked by Graph RAG. A summary is an entity with artifacts beneath it.'],
   ['Entity types', entityTypes, 'Every entity has one of the types in docs/entity-types.tsv, grouped in domains, each with the colour and glyph the app shows; four examples per domain. The type is the path of the entity in the knowledge graph. The Harness domain holds the entities of Momentum itself: automations, triggers, issues, plans, research, patterns and reports of what runs removed. Wherever the app names an entity, in a card, a chat, an answer or a list, it shows this glyph and colour and opens it on a press.'],
   ['Entity states', states, "Verification is the user's judgement: approval verifies, any rewrite by a run makes the entity unverified again. Sync is the entity against its artifacts and implementation. Contradictions count the open contradiction issues over the entity."],
-  ['Automations', automations, 'Twelve automations around the knowledge graph, each with its trigger: schedule, event, the user, the Stop hook or enabling the project. Interview and search start only when the user asks; search answers in one turn and is not a run. A project has one working directory: its runs go one at a time there, the ones the user starts first.'],
-  ['Triggers', triggers, 'Nine automations have a trigger entity in each workspace, holding its schedule, its events and whether it starts on demand; the optimization trigger exists in the harness workspace only, and a trigger is in effect as it lands, before the user reviews it. Exploration every two hours, preparation every two hours at half past, validation at 02:00 and after every implementation, consistency check at 03:00, retention at 04:00, optimization at 05:00. An approved entity with nothing implementing it starts implementation; a finished implementation starts validation. Chat and interview start only when the user asks. Summarization runs in the Stop hook of every run, graph build while the project is enabled, and search answers in one turn without a run, so none of the three has a trigger entity. Scheduled loops pause while the feed is at its limit, and so does a graph build paced by the feed; a build set to run in full goes on whatever the feed holds, and events still start their runs.'],
+  ['Automations', automations, 'Thirteen automations around the knowledge graph, each with its trigger: schedule, event, the user, the Stop hook or enabling the project. Interview and search start only when the user asks; search answers in one turn and is not a run. A project has one working directory: its runs go one at a time there, the ones the user starts first.'],
+  ['Triggers', triggers, 'Ten automations have a trigger entity in each workspace, holding its schedule, its events and whether it starts on demand; the optimization trigger exists in the harness workspace only, and a trigger is in effect as it lands, before the user reviews it; an automation the harness adds later reaches every enabled project with its default trigger, and a trigger the user removed stays removed. Exploration every two hours, preparation every two hours at half past, exploratory testing at 01:00, validation at 02:00 and after every implementation, consistency check at 03:00, retention at 04:00, optimization at 05:00. An approved entity with nothing implementing it starts implementation; a finished implementation starts validation. Chat and interview start only when the user asks. Summarization runs in the Stop hook of every run, graph build while the project is enabled, and search answers in one turn without a run, so none of the three has a trigger entity. Scheduled loops pause while the feed is at its limit, and so does a graph build paced by the feed; a build set to run in full goes on whatever the feed holds, and events still start their runs.'],
   ['Automation management', management, 'Automations are configured through the knowledge base, not through settings. The definition is an entity in the harness workspace, one per automation, with the Claude Code files as its artifacts; the triggers are an entity per automation in each workspace. An edit the user commits lands on the main line as committed. A definition change optimization proposes passes the consistency guard and lands unverified: it is in effect as it lands, materialized into every project from the harness main line, and waits in the feed for the user\'s review; a trigger change is in effect as it lands in the same way. A project overrides an automation\'s prompt by committing its own agent file at the same automations/<name>/agents/ path to its main line: the project\'s file is materialized there in place of the harness\'s, as it lands, the commit message gives the reasons, and the timeline shows the override and its removal with that message; the other projects keep the shared definition. Optimization reads every chat and proposes a skill, memory, sub-agent or definition change only for a pattern seen at least three times, as a Harness/Pattern with its evidence; nothing is learnt from one chat. Runs start on demand through the voice tools, for automations whose trigger allows it, and stop from the chat; models and concurrency are settings, and the Settings tab leads to the rest in the knowledge graph.'],
   ['Agent tools', tools, "What a run's agent can call. Claude Code's built-in tools work in the project's working directory with the project's settings. momentum-kb is an in-process MCP server over the knowledge base: search (full text, semantic, expanded along references), read, references, types, write (validated as it writes) and record_agent_metric. momentum-run carries what the run reports to the harness: the graph build's progress and documents, and an interview's next question. The summarization sub-agent takes the run's artifacts over through the Agent tool at Stop, and the harness checks it ran before trusting it. Hooks wrap the tools: after every write the consistency guard returns its issues at once; at Stop the run summarizes, fixes what the guard cannot accept and writes its commit message. The momentum MCP server over HTTP is not for runs: it gives the user's voice tools the API's handlers, ask included, without the UI; only reading a repository file, changing a logo and signing out have no tool. A question typed in the explorer search is not a run: the search finds the entities, and the search automation answers from them in one turn without tools, linking each it drew from."],
   ['Summarization', summarization, "When a run stops, its Stop hook hands the artifacts it added, changed or deleted to the summarization sub-agent, which writes one summary entity per piece of work. Artifacts changed by the user's own commits make the entities over them artifact_ahead, and a summarization run rewrites their cards."],
@@ -1275,7 +1277,7 @@ const SLIDES = [
   ['Issue types', issues, 'The kinds of issue the consistency check raises over the knowledge graph. By rule: unresolved references, card links missing from the references, types outside entity-types.tsv or their directory. By reading, in three severities: high for contradiction, logical and ambiguity; medium for design gap, naming and repetition; low for verbose, struct and split. Each finding is its own issue entity, concerning the entity at fault first and the entities it clashes with, repeats or belongs with, with two to four options to resolve it; the check fixes nothing itself.'],
   ['Issue resolution', resolution, "Every issue the consistency check raises offers two to four options to resolve it, each a label and one sentence of what it changes, with the obviously best one recommended when there is one. The feed card shows them with the recommended option picked; a tap picks another. Swipe right resolves with the picked option, swipe left with the user's own resolution: either starts a chat run that applies it to the concerned entities and retires the issue, and the changed entities come back to the feed unverified. Won't resolve keeps the issue, verified, with the reason: the check does not raise it again and it no longer counts as a contradiction."],
   ['Git', git,"One branch per workspace, in one working directory: no worktree, no copy. A run works in the project's folder and lands as one commit on top of the main line as it stands there, on top of whatever the user committed meanwhile. Approval is one more commit, and the working directory follows it, merged into the files a run is changing. Runs queue one at a time per project; the user's chats go first."],
-  ['Metrics', metrics, "The Metrics tab, per project, over 24 hours, 7 days or 30 days, each metric charted over time. Usage is the account's share of the rolling 5-hour and weekly limits; each rise is split evenly among the runs running, so every automation shows what it used. Attention is the user's reactions: the time spent on a card, approvals, rejections, send-backs and the patterns accepted. Understanding and implementation are recorded with every validated transaction: consistency is the share of entities whose references all resolve, beside the open issues, the bugs not yet verified and synced, and the defects validation raised. Agents are the runs of each automation, their failures, time and usage, and the misalignments and recurring issues optimization records. Retrieval is rated by Haiku after every run that searched: precision, the calls that brought back something useful; coverage, how much of what the turn needed was found; their mean, the RAG score; and each tool's relevance against the best of the turn. A count nothing has measured yet is no data, not zero."],
+  ['Metrics', metrics, "The Metrics tab, per project, over 24 hours, 7 days or 30 days, each metric charted over time. Usage is the account's share of the rolling 5-hour and weekly limits; each rise is split evenly among the runs running, so every automation shows what it used. Attention is the user's reactions: the time spent on a card, approvals, rejections, send-backs and the patterns accepted. Understanding and implementation are recorded with every validated transaction: consistency is the share of entities whose references all resolve, beside the open issues, the bugs not yet verified and synced, and the defects validation and exploratory testing raised. Agents are the runs of each automation, their failures, time and usage, and the misalignments and recurring issues optimization records. Retrieval is rated by Haiku after every run that searched: precision, the calls that brought back something useful; coverage, how much of what the turn needed was found; their mean, the RAG score; and each tool's relevance against the best of the turn. A count nothing has measured yet is no data, not zero."],
   ['Settings', settings,'The Settings tab: theme on this device; included projects, each enabled or disabled, with its knowledge graph build, paced by the feed or in full; feed size, the items before loops pause; cards, the character limit and presentation rules; paths never summarized; lifetimes per entity type; concurrent runs in total; models, one for all, per automation or by implementation risk; and links into the knowledge graph, where the automations, entity types, risk rules, triggers and patterns are kept. Values shown are the harness defaults, with models shown by risk.'],
 ];
 

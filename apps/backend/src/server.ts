@@ -13,6 +13,8 @@ await m.runner.recover();
 // The harness workspace is indexed first: it holds the definitions every workspace uses
 await m.guard.indexMainLine(await m.workspaces.harness());
 for (const ws of await m.workspaces.enabled()) await m.automations.materialize(ws);
+// An automation the harness added since a project was enabled reaches it with its default trigger
+await m.orchestrator.proposeNewTriggers();
 const http = await createHttp(m.momentum, m.auth, m.voice);
 await http.listen({ host, port: config.port });
 m.orchestrator.start();

@@ -23,6 +23,8 @@ references:
     relation: concerns
   - to: Harness/Automation/validation
     relation: concerns
+  - to: Harness/Automation/exploratory-testing
+    relation: concerns
   - to: Harness/Automation/optimization
     relation: concerns
   - to: Harness/Automation/summarization
@@ -42,6 +44,6 @@ artifacts: []
 Background loops per project, preparing work ahead of the user.
 
 - Defined by responsibility, not entity type; each searches the whole knowledge base
-- Configured as entities: a definition in the harness workspace (Claude Code files as artifacts) and a trigger per workspace for nine; summarization (a step), graph build (on enable) and search (no run) have none; optimization's trigger is in the harness only
+- Configured as entities: a definition in the harness workspace (Claude Code files as artifacts) and a trigger per workspace for ten; summarization (a step), graph build (on enable) and search (no run) have none; optimization's trigger is in the harness only
 - AI only for deciding, planning, reviewing, summarizing; queries and rules carry the rest
-- Twelve: exploration, preparation, consistency check, retention, implementation, validation, optimization, summarization, chat, graph build, interview, search
+- Thirteen: exploration, preparation, consistency check, retention, implementation, validation, exploratory testing, optimization, summarization, chat, graph build, interview, search

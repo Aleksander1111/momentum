@@ -255,14 +255,15 @@ Your own edits to entity files keep the verification the file states.
 
 ![Automations](docs/slide-images/07-automations.png)
 
-Twelve automations, each defined by its responsibility:
+Thirteen automations, each defined by its responsibility:
 
 | Automation | What it does | Started by |
 |---|---|---|
 | **Exploration** | Decides the next best action within the project's goals and researches what it needs | Schedule |
 | **Preparation** | Finds tasks, issues and research that can start, and writes plans to `plans/` | Schedule |
 | **Implementation** | Implements an approved entity; the work lands when the run ends | Event: `entity_ahead` |
-| **Validation** | Validates an implementation once it has landed, and the project as it stands | Schedule, and event: `implementation_finished` |
+| **Validation** | Validates an implementation once it has landed, and the project as it stands with regression testing | Schedule, and event: `implementation_finished` |
+| **Exploratory testing** | Uses the product as its users do, without a script, and raises each defect as a `Harness/Issue` | Schedule |
 | **Consistency check** | Checks consistency across all entities and raises each finding as a `Harness/Issue` | Schedule |
 | **Retention** | Retires entities whose lifetime is spent, by the lifetime rules per type | Schedule |
 | **Optimization** | Analyses every chat for repeating patterns and proposes skills, memories, sub-agents, definition and trigger changes | Schedule, harness workspace only |
@@ -298,6 +299,7 @@ The default triggers come from `automations/<name>/trigger.md`:
 |---|---|---|
 | Exploration | `0 */2 * * *`: every two hours, on the hour | |
 | Preparation | `30 */2 * * *`: every two hours, at half past | |
+| Exploratory testing | `0 1 * * *`: 01:00 | |
 | Validation | `0 2 * * *`: 02:00 | `implementation_finished` |
 | Consistency check | `0 3 * * *`: 03:00 | |
 | Retention | `0 4 * * *`: 04:00 | |
@@ -508,7 +510,7 @@ The **Metrics** tab shows one project at a time over the last **24 h, 7 d or 30 
 | **Attention** | Time per item, approved, rejected, sent back, patterns automated | One row per reaction, with the time you spent on the card |
 | **Understanding** | Consistency, open issues | With every validated transaction. Consistency is the share of entities whose references all resolve; open issues are the unverified issues |
 | **Entities** | Counts by verification and by sync state | From the history of every entity's state |
-| **Implementation** | Outstanding issues, bugs, defects | With every validated transaction. Bugs are `Product/Bug` entities not yet verified and synced; defects are open issues raised by validation |
+| **Implementation** | Outstanding issues, bugs, defects | With every validated transaction. Bugs are `Product/Bug` entities not yet verified and synced; defects are open issues raised by validation and exploratory testing |
 | **Agents** | Runs, failures, average time and usage per automation; misalignments, recurring issues | Every run. Misalignments and recurring issues are recorded by optimization |
 | **Retrieval** | Precision, coverage, RAG score, tools in parallel, tool relevance | Haiku rates every turn of a run that searched: precision is the share of calls rated 3 of 5 or more, coverage how much of what the turn needed was found, the RAG score their mean |
 
@@ -532,7 +534,7 @@ The **Metrics** tab shows one project at a time over the last **24 h, 7 d or 30 
 | **In the knowledge graph** | Automations, entity types, risk rules, and each project's triggers and patterns, opened where they live | |
 | **This device** | Sign out; other devices stay signed in | |
 
-- **Enabling** a project requires one straight line. It indexes the project, proposes the default triggers and starts the graph build.
+- **Enabling** a project requires one straight line. It indexes the project, proposes the default triggers and starts the graph build. An automation added later reaches every enabled project with its default trigger, when the server starts and when the definitions change; a trigger you removed stays removed.
 - **In full** has a project's graph build go on whatever the feed holds, each run writing without a limit, until the graph is complete; **Pace** hands it back to the feed's room. See [Graph completeness](#graph-completeness).
 - **Reset** asks first. It ends every run, deletes the knowledge graph from the main line in one commit, drops the project's index, and builds again. The harness itself cannot be reset.
 - **By risk** applies to implementation: Haiku estimates each implementation's risk from `automations/implementation/risk.md` and picks Haiku, Sonnet or Opus. Per automation, everything is Default except search, which uses Sonnet.

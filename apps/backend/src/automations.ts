@@ -30,6 +30,7 @@ export const HARNESS_SCOPE: Record<AutomationName, 'any' | string[]> = {
   'consistency-check': [],
   retention: [],
   validation: [],
+  'exploratory-testing': [],
   summarization: [],
   'graph-build': [],
   search: [],

@@ -14,6 +14,7 @@ export const AUTOMATION_ABOUT: Record<AutomationName, string> = {
   retention: 'Retires entities whose lifetime is spent, by the lifetime rule of their type.',
   implementation: 'Implements an approved entity in the repository; the work lands on the main line.',
   validation: 'Validates an implementation once it has landed, and the project as it stands.',
+  'exploratory-testing': 'Tests the product as its users use it, without a script, and raises each defect it finds.',
   optimization: 'Finds patterns that repeat across chats and proposes skills, memories and definition changes.',
   summarization: 'Turns the files a run added, changed or deleted into entities.',
   chat: 'Your direct chat.',
